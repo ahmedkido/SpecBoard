@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpecBoard - صانع لوحة المواصفات الاحترافي</title>
+    
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#003FD8',
+                            hover: '#002da3',
+                            light: '#e6edff',
+                            dark: '#001e66'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -10px rgba(0,0,0,0.06)',
+                        'card': '0 4px 15px -2px rgba(0,0,0,0.04)',
+                        'floating': '0 15px 40px -10px rgba(0,63,216,0.12)'
+                    },
+                    animation: {
+                        'float': 'float 5s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0) rotate(1deg)' },
+                            '50%': { transform: 'translateY(-10px) rotate(-1deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #FAFAFA;
+            overflow-x: hidden;
+        }
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to left, #003FD8, #4F46E5);
+        }
+        .hero-pattern {
+            background-color: #ffffff;
+            background-image: radial-gradient(#e6edff 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        /* FAQ Accordion Transitions */
+        .faq-content {
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .faq-item.active .faq-content {
+            max-height: 200px;
+            opacity: 1;
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        /* 3D Export Shapes Animation */
+        @keyframes float-3d {
+            0% { transform: translateY(0) rotateX(0) rotateY(0); }
+            50% { transform: translateY(-25px) rotateX(15deg) rotateY(20deg); }
+            100% { transform: translateY(0) rotateX(0) rotateY(0); }
+        }
+        @keyframes float-3d-reverse {
+            0% { transform: translateY(0) rotateX(0) rotateY(0) scale(1); }
+            50% { transform: translateY(-15px) rotateX(-10deg) rotateY(-15deg) scale(1.05); }
+            100% { transform: translateY(0) rotateX(0) rotateY(0) scale(1); }
+        }
+        .shape-3d-1 { animation: float-3d 7s infinite ease-in-out; }
+        .shape-3d-2 { animation: float-3d-reverse 9s infinite ease-in-out; }
+        .shape-3d-3 { animation: float-3d 6s infinite ease-in-out; animation-delay: 1s; }
+
+        /* ========================================================
+           INTERACTIVE DEMO (MOTION GRAPHIC WITH IMAGES) STYLES
+           ======================================================== */
+        .blueprint-bg {
+            background-color: #003FD8;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+            background-size: 30px 30px;
+            background-position: center center;
+        }
+
+        /* Image Sequences and Dragging Effects */
+        @keyframes demoImg1 {
+            0%, 8% { opacity: 1; transform: translate(0, 0) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+            10% { transform: translate(0, 0) scale(1.03); filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3)); }
+            15%, 32% { opacity: 1; transform: translate(-30px, -15px) scale(1.03); filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3)); }
+            33%, 100% { opacity: 0; transform: translate(-30px, -15px) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+        }
+        @keyframes demoImg2 {
+            0%, 32% { opacity: 0; transform: translate(0, 0) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+            33%, 41% { opacity: 1; transform: translate(0, 0) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+            43% { transform: translate(0, 0) scale(1.03); filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3)); }
+            48%, 65% { opacity: 1; transform: translate(0px, -30px) scale(1.03); filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3)); }
+            66%, 100% { opacity: 0; transform: translate(0px, -30px) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+        }
+        @keyframes demoImg3 {
+            0%, 65% { opacity: 0; transform: translate(0, 0) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+            66%, 74% { opacity: 1; transform: translate(0, 0) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+            76% { transform: translate(0, 0) scale(1.03); filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3)); }
+            81%, 98% { opacity: 1; transform: translate(30px, 15px) scale(1.03); filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3)); }
+            99%, 100% { opacity: 0; transform: translate(30px, 15px) scale(1); filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+        }
+
+        /* Mouse Movement Path matching the image states */
+        @keyframes demoCursorImg {
+            0% { top: 85%; left: 85%; opacity: 0; }
+            2% { opacity: 1; }
+            
+            /* Sequence 1: exp.png (Drag left-up) */
+            8% { top: 50%; left: 50%; transform: scale(1); }
+            10% { top: 50%; left: 50%; transform: scale(0.85); }
+            15% { top: 40%; left: 40%; transform: scale(0.85); }
+            17% { top: 40%; left: 40%; transform: scale(1); }
+            
+            /* UI Button Click */
+            25% { top: 12%; left: 8%; transform: scale(1); }
+            28% { top: 12%; left: 8%; transform: scale(0.85); }
+            30% { top: 12%; left: 8%; transform: scale(1); }
+            
+            /* Sequence 2: exp2.png (Drag straight up) */
+            41% { top: 50%; left: 50%; transform: scale(1); }
+            43% { top: 50%; left: 50%; transform: scale(0.85); }
+            48% { top: 30%; left: 50%; transform: scale(0.85); }
+            50% { top: 30%; left: 50%; transform: scale(1); }
+            
+            /* UI Button Click */
+            58% { top: 12%; left: 8%; transform: scale(1); }
+            61% { top: 12%; left: 8%; transform: scale(0.85); }
+            63% { top: 12%; left: 8%; transform: scale(1); }
+            
+            /* Sequence 3: exp3.png (Drag right-down) */
+            74% { top: 40%; left: 40%; transform: scale(1); }
+            76% { top: 40%; left: 40%; transform: scale(0.85); }
+            81% { top: 55%; left: 55%; transform: scale(0.85); }
+            83% { top: 55%; left: 55%; transform: scale(1); }
+            
+            /* UI Button Click */
+            91% { top: 12%; left: 8%; transform: scale(1); }
+            94% { top: 12%; left: 8%; transform: scale(0.85); }
+            96% { top: 12%; left: 8%; transform: scale(1); }
+            
+            98% { top: 85%; left: 85%; opacity: 1; }
+            100% { top: 85%; left: 85%; opacity: 0; }
+        }
+
+        /* Mouse Ripple Effect precisely timed with clicks */
+        @keyframes demoRippleImg {
+            0%, 100% { transform: scale(0.5); opacity: 0; }
+            
+            /* Sequence 1 */
+            9%, 18% { transform: scale(0.5); opacity: 0; }
+            10% { transform: scale(1.5); opacity: 1; border-color: rgba(255,255,255,0.9); }
+            12% { transform: scale(2.5); opacity: 0; }
+            
+            27%, 31% { transform: scale(0.5); opacity: 0; }
+            28% { transform: scale(1.5); opacity: 1; border-color: rgba(59, 130, 246, 0.9); }
+            30% { transform: scale(2.5); opacity: 0; }
+            
+            /* Sequence 2 */
+            42%, 51% { transform: scale(0.5); opacity: 0; }
+            43% { transform: scale(1.5); opacity: 1; border-color: rgba(255,255,255,0.9); }
+            45% { transform: scale(2.5); opacity: 0; }
+            
+            60%, 64% { transform: scale(0.5); opacity: 0; }
+            61% { transform: scale(1.5); opacity: 1; border-color: rgba(59, 130, 246, 0.9); }
+            63% { transform: scale(2.5); opacity: 0; }
+            
+            /* Sequence 3 */
+            75%, 84% { transform: scale(0.5); opacity: 0; }
+            76% { transform: scale(1.5); opacity: 1; border-color: rgba(255,255,255,0.9); }
+            78% { transform: scale(2.5); opacity: 0; }
+            
+            93%, 97% { transform: scale(0.5); opacity: 0; }
+            94% { transform: scale(1.5); opacity: 1; border-color: rgba(59, 130, 246, 0.9); }
+            96% { transform: scale(2.5); opacity: 0; }
+        }
+
+        /* UI Button press synced with cursor clicks */
+        @keyframes demoBtnImgPress {
+            0%, 27% { transform: scale(1); background-color: #eff6ff; border-color: #bfdbfe; }
+            28% { transform: scale(0.9); background-color: #dbeafe; border-color: #60a5fa; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+            30%, 60% { transform: scale(1); background-color: #eff6ff; border-color: #bfdbfe; box-shadow: none; }
+            61% { transform: scale(0.9); background-color: #dbeafe; border-color: #60a5fa; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+            63%, 93% { transform: scale(1); background-color: #eff6ff; border-color: #bfdbfe; box-shadow: none; }
+            94% { transform: scale(0.9); background-color: #dbeafe; border-color: #60a5fa; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+            96%, 100% { transform: scale(1); background-color: #eff6ff; border-color: #bfdbfe; box-shadow: none; }
+        }
+
+        .demo-img-1 { animation: demoImg1 12s infinite cubic-bezier(0.4, 0, 0.2, 1); }
+        .demo-img-2 { animation: demoImg2 12s infinite cubic-bezier(0.4, 0, 0.2, 1); }
+        .demo-img-3 { animation: demoImg3 12s infinite cubic-bezier(0.4, 0, 0.2, 1); }
+        .demo-cursor-img { animation: demoCursorImg 12s infinite cubic-bezier(0.4, 0, 0.2, 1); }
+        .demo-ripple-img { animation: demoRippleImg 12s infinite linear; }
+        .demo-btn-img-press { animation: demoBtnImgPress 12s infinite linear; }
+
+    </style>
+</head>
+<body class="text-gray-800 antialiased selection:bg-primary selection:text-white">
+
+    <!-- 1) NAVBAR (Sticky) -->
+    <nav class="fixed w-full top-0 z-50 bg-white/85 backdrop-blur-md border-b border-gray-100 transition-all duration-300" id="navbar" data-aos="fade-down" data-aos-duration="400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-14 md:h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer group" onclick="window.scrollTo(0,0)" dir="ltr">
+                    <img src="icon.png" alt="SpecBoard Icon" class="h-6 md:h-8 object-contain transition-transform group-hover:scale-105">
+                    <span class="text-lg md:text-xl font-black tracking-tight" style="font-family: system-ui, -apple-system, sans-serif;">
+                        <span class="text-gray-900">Spec</span><span class="text-primary">Board</span><span class="text-primary">.</span>
+                    </span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-6 space-x-reverse">
+                    <a href="#features" class="text-gray-600 hover:text-primary font-semibold text-xs md:text-sm transition-colors relative group">المميزات<span class="absolute -bottom-1 right-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span></a>
+                    <a href="#templates" class="text-gray-600 hover:text-primary font-semibold text-xs md:text-sm transition-colors relative group">القوالب<span class="absolute -bottom-1 right-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span></a>
+                    <a href="#customization" class="text-gray-600 hover:text-primary font-semibold text-xs md:text-sm transition-colors relative group">التخصيص<span class="absolute -bottom-1 right-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span></a>
+                    <a href="#export" class="text-gray-600 hover:text-primary font-semibold text-xs md:text-sm transition-colors relative group">التصدير<span class="absolute -bottom-1 right-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span></a>
+                    <a href="#who" class="text-gray-600 hover:text-primary font-semibold text-xs md:text-sm transition-colors relative group">لمن يناسب<span class="absolute -bottom-1 right-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span></a>
+                    <a href="#faq" class="text-gray-600 hover:text-primary font-semibold text-xs md:text-sm transition-colors relative group">الأسئلة الشائعة<span class="absolute -bottom-1 right-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full"></span></a>
+                </div>
+
+                <!-- CTA & Mobile Toggle -->
+                <div class="flex items-center gap-2 md:gap-3">
+                    <a href="mailto:jonlast179@gmail.com?subject=طلب%20تجربة%20تطبيق%20SpecBoard&body=مرحباً،%0A%0Aأرغب%20في%20تجربة%20تطبيق%20SpecBoard.%20الرجاء%20تزويدي%20بالتفاصيل.%0A%0Aشكراً%20لكم." class="hidden md:inline-flex bg-primary hover:bg-primary-hover text-white px-5 py-2 rounded-lg font-bold text-xs md:text-sm shadow-sm hover:shadow-md transition-all transform hover:-translate-y-0.5">
+                        ابدأ الآن
+                    </a>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 focus:outline-none transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-xl border-b border-gray-100 absolute w-full shadow-xl transition-all origin-top transform">
+            <div class="px-4 pt-2 pb-4 space-y-1">
+                <a href="#features" class="block px-3 py-2 text-xs font-bold text-gray-700 hover:text-primary hover:bg-primary-light rounded-lg transition-colors">المميزات</a>
+                <a href="#templates" class="block px-3 py-2 text-xs font-bold text-gray-700 hover:text-primary hover:bg-primary-light rounded-lg transition-colors">القوالب</a>
+                <a href="#customization" class="block px-3 py-2 text-xs font-bold text-gray-700 hover:text-primary hover:bg-primary-light rounded-lg transition-colors">التخصيص</a>
+                <a href="#export" class="block px-3 py-2 text-xs font-bold text-gray-700 hover:text-primary hover:bg-primary-light rounded-lg transition-colors">التصدير</a>
+                <a href="#faq" class="block px-3 py-2 text-xs font-bold text-gray-700 hover:text-primary hover:bg-primary-light rounded-lg transition-colors">الأسئلة الشائعة</a>
+                <a href="mailto:jonlast179@gmail.com?subject=طلب%20تجربة%20تطبيق%20SpecBoard&body=مرحباً،%0A%0Aأرغب%20في%20تجربة%20تطبيق%20SpecBoard.%20الرجاء%20تزويدي%20بالتفاصيل.%0A%0Aشكراً%20لكم." class="block w-full text-center mt-3 bg-primary text-white px-4 py-2.5 rounded-lg font-bold text-sm shadow-sm active:scale-95 transition-transform">ابدأ الآن</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2) HERO SECTION -->
+    <section class="relative pt-20 pb-8 md:pt-28 md:pb-12 lg:pt-32 lg:pb-16 overflow-hidden bg-white hero-pattern">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-6 md:gap-8 items-center">
+                <!-- Text Content -->
+                <div class="text-center lg:text-right" data-aos="fade-left" data-aos-duration="600">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-light text-primary text-[10px] md:text-xs font-bold mb-3 md:mb-4 border border-blue-100 shadow-sm">
+                        <span class="relative flex h-1.5 w-1.5">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary"></span>
+                        </span>
+                        الإصدار الجديد متاح الآن
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 leading-[1.3] md:leading-[1.2] mb-3 md:mb-4 tracking-tight">
+                        أنشئ لوحات مواصفات <br class="hidden sm:block">
+                        <span class="text-gradient">احترافية خلال دقائق</span>
+                    </h1>
+                    <p class="text-xs md:text-sm text-gray-600 mb-5 md:mb-6 max-w-sm lg:max-w-md mx-auto lg:mx-0 leading-relaxed font-medium px-2 md:px-0">
+                        SpecBoard يساعدك على عرض مواصفات المنتجات التقنية بأسلوب منظم وجذاب مع تصدير PNG وSVG بجودة عالية، بدون حاجة لبرامج تصميم.
+                    </p>
+                    <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-2.5 md:gap-3 px-4 sm:px-0">
+                        <a href="mailto:jonlast179@gmail.com?subject=طلب%20تجربة%20تطبيق%20SpecBoard&body=مرحباً،%0A%0Aأرغب%20في%20تجربة%20تطبيق%20SpecBoard.%20الرجاء%20تزويدي%20بالتفاصيل.%0A%0Aشكراً%20لكم." class="bg-primary hover:bg-primary-hover text-white w-full sm:w-auto px-5 md:px-6 py-2.5 md:py-3 rounded-lg font-bold text-center shadow-[0_4px_15px_rgba(0,63,216,0.2)] transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-1.5 text-xs md:text-sm">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                            جرّب التطبيق
+                        </a>
+                        <a href="#features" class="bg-white border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700 w-full sm:w-auto px-5 md:px-6 py-2.5 md:py-3 rounded-lg font-bold text-center transition-all flex items-center justify-center gap-1.5 text-xs md:text-sm">
+                            <i data-lucide="play-circle" class="w-4 h-4"></i>
+                            شاهد المميزات
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Visual Mockup -->
+                <div class="relative w-full flex justify-center lg:justify-end mt-6 lg:mt-0" data-aos="zoom-in" data-aos-duration="800" data-aos-delay="100">
+                    <!-- Decorative Background Blob -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] h-[90%] md:w-[100%] md:h-[100%] bg-gradient-to-tr from-primary-light to-purple-50 rounded-full blur-xl md:blur-2xl -z-10 opacity-70 animate-pulse-slow"></div>
+                    
+                    <!-- App Preview Window -->
+                    <div class="bg-white rounded-xl md:rounded-2xl shadow-floating border border-gray-100 w-full max-w-[85%] sm:max-w-sm md:max-w-md overflow-hidden animate-float mx-auto lg:mx-0">
+                        <!-- Mac Window Header -->
+                        <div class="bg-gray-50 border-b border-gray-100 px-3 py-2 flex items-center gap-1.5" dir="ltr">
+                            <div class="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-red-400"></div>
+                            <div class="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-yellow-400"></div>
+                            <div class="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-green-400"></div>
+                        </div>
+                        <!-- Mockup Board -->
+                        <div class="p-6 md:p-8 bg-[#f3f4f6] flex items-center justify-center overflow-x-auto" style="background-image: radial-gradient(#d1d5db 1px, transparent 1px); background-size: 12px 12px;">
+                            <div class="flex gap-3 md:gap-4 shrink-0" dir="ltr">
+                                <!-- Hero Block 1 -->
+                                <div class="flex flex-col items-center w-24 md:w-32 relative">
+                                    <div class="text-[10px] md:text-xs font-bold text-gray-800 mb-2.5" dir="rtl">اسم المنتج</div>
+                                    <div class="w-full h-24 md:h-28 border-2 border-gray-800 rounded-xl bg-white shadow-sm flex flex-col items-center justify-center relative">
+                                        <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 bg-white text-[9px] md:text-[10px] font-bold text-gray-800 whitespace-nowrap">Product Name</div>
+                                        <div class="font-black text-xs md:text-base leading-tight mt-1 text-gray-900 text-center">HP Mouse<br>W10</div>
+                                    </div>
+                                </div>
+                                <!-- Hero Block 2 -->
+                                <div class="flex flex-col items-center w-24 md:w-32 relative">
+                                    <div class="text-[10px] md:text-xs font-bold text-gray-800 mb-2.5" dir="rtl">الطاقة</div>
+                                    <div class="w-full h-24 md:h-28 border-2 border-gray-800 rounded-xl bg-white shadow-sm flex flex-col items-center justify-center relative">
+                                        <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 bg-white text-[9px] md:text-[10px] font-bold text-gray-800 whitespace-nowrap">Power</div>
+                                        <i data-lucide="battery" class="w-5 h-5 md:w-7 md:h-7 text-gray-900 mb-1.5 mt-1"></i>
+                                        <div class="font-black text-[10px] md:text-xs text-gray-900">RECHARGER</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3) TRUST / QUICK BENEFITS STRIP -->
+    <section class="bg-white border-y border-gray-100 py-3 md:py-4 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-center gap-3 md:gap-8 items-center" data-aos="fade-up" data-aos-duration="500">
+                <div class="flex items-center gap-1 md:gap-1.5 text-gray-600 font-bold text-[10px] md:text-xs">
+                    <div class="w-5 h-5 md:w-6 md:h-6 rounded-full bg-primary-light text-primary flex items-center justify-center"><i data-lucide="layout-template" class="w-2.5 h-2.5 md:w-3 md:h-3"></i></div>
+                    قوالب جاهزة
+                </div>
+                <div class="hidden sm:block w-1 h-1 rounded-full bg-gray-300"></div>
+                <div class="flex items-center gap-1 md:gap-1.5 text-gray-600 font-bold text-[10px] md:text-xs">
+                    <div class="w-5 h-5 md:w-6 md:h-6 rounded-full bg-primary-light text-primary flex items-center justify-center"><i data-lucide="sliders" class="w-2.5 h-2.5 md:w-3 md:h-3"></i></div>
+                    تخصيص كامل
+                </div>
+                <div class="hidden sm:block w-1 h-1 rounded-full bg-gray-300"></div>
+                <div class="flex items-center gap-1 md:gap-1.5 text-gray-600 font-bold text-[10px] md:text-xs">
+                    <div class="w-5 h-5 md:w-6 md:h-6 rounded-full bg-primary-light text-primary flex items-center justify-center"><i data-lucide="image" class="w-2.5 h-2.5 md:w-3 md:h-3"></i></div>
+                    تصدير PNG
+                </div>
+                <div class="hidden md:block w-1 h-1 rounded-full bg-gray-300"></div>
+                <div class="flex items-center gap-1 md:gap-1.5 text-gray-600 font-bold text-[10px] md:text-xs">
+                    <div class="w-5 h-5 md:w-6 md:h-6 rounded-full bg-primary-light text-primary flex items-center justify-center"><i data-lucide="vector" class="w-2.5 h-2.5 md:w-3 md:h-3"></i></div>
+                    SVG فيكتور
+                </div>
+                <div class="hidden lg:block w-1 h-1 rounded-full bg-gray-300"></div>
+                <div class="flex items-center gap-1 md:gap-1.5 text-gray-600 font-bold text-[10px] md:text-xs">
+                    <div class="w-5 h-5 md:w-6 md:h-6 rounded-full bg-primary-light text-primary flex items-center justify-center"><i data-lucide="eye" class="w-2.5 h-2.5 md:w-3 md:h-3"></i></div>
+                    معاينة فورية
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3.5) INTERACTIVE DEMO (MOTION GRAPHIC WITH EXPORTED IMAGES) -->
+    <section class="py-12 md:py-20 relative overflow-hidden flex flex-col items-center justify-center blueprint-bg border-y border-blue-500/20">
+        
+        <!-- Section Title -->
+        <div class="relative z-10 text-center mb-6 md:mb-10" data-aos="fade-up">
+            <span class="bg-white/20 text-white text-[10px] md:text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm border border-white/30 tracking-widest uppercase">موشن جرافيك توضيحي</span>
+            <h2 class="text-xl md:text-3xl lg:text-4xl font-black text-white mt-4 mb-2">شاهد كيف تتشكل اللوحة بثوانٍ</h2>
+            <p class="text-blue-100 text-[11px] md:text-sm font-medium">تجربة حية لسهولة التعديل والتخصيص الفوري باستخدام القوالب المفرغة.</p>
+        </div>
+
+        <!-- Animation Container -->
+        <div class="relative w-full max-w-4xl mx-auto h-[280px] md:h-[380px] bg-white/5 backdrop-blur-lg border border-white/20 rounded-xl md:rounded-3xl shadow-2xl p-4 md:p-8 flex items-center justify-center overflow-hidden z-10" dir="ltr" data-aos="zoom-in" data-aos-delay="100">
+            
+            <!-- Fake Floating Controls Panel -->
+            <div class="absolute top-4 left-4 md:top-6 md:left-6 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border border-gray-100 p-1.5 md:p-2.5 flex gap-1.5 z-20">
+                <div class="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg bg-gray-100 flex items-center justify-center">
+                    <i data-lucide="layout" class="w-3 h-3 md:w-4 md:h-4 text-gray-500"></i>
+                </div>
+                <div class="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center demo-btn-img-press">
+                    <i data-lucide="sliders" class="w-3 h-3 md:w-4 md:h-4 text-blue-600"></i>
+                </div>
+            </div>
+
+            <!-- Image 1 (exp.png - Horizontal) -->
+            <div class="absolute inset-0 flex items-center justify-center p-6 md:p-12 demo-img-1">
+                <img src="exp.png" alt="Template 1" class="max-w-full max-h-full object-contain" />
+            </div>
+
+            <!-- Image 2 (exp2.png - Vertical) -->
+            <div class="absolute inset-0 flex items-center justify-center p-6 md:p-12 demo-img-2">
+                <img src="exp2.png" alt="Template 2" class="max-w-full max-h-full object-contain" />
+            </div>
+
+            <!-- Image 3 (exp3.png - Boxes) -->
+            <div class="absolute inset-0 flex items-center justify-center p-6 md:p-12 demo-img-3">
+                <img src="exp3.png" alt="Template 3" class="max-w-full max-h-full object-contain" />
+            </div>
+
+            <!-- The Animated Mouse Cursor -->
+            <div class="absolute w-6 h-6 md:w-8 md:h-8 z-50 pointer-events-none demo-cursor-img" style="top: 85%; left: 85%;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="black" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.4));">
+                    <path d="M5.5 3.21V20.8c0 .45.54.67.85.35l4.86-4.86a.5.5 0 01.35-.15h6.42c.45 0 .67-.54.35-.85L6.35 2.85a.5.5 0 00-.85.35z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+                <!-- Click Ripple -->
+                <div class="absolute -top-1 -left-1 w-6 h-6 md:w-8 md:h-8 border-2 border-white rounded-full opacity-0 demo-ripple-img"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4) FEATURES -->
+    <section id="features" class="py-10 md:py-16 bg-gray-50 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-xl mx-auto mb-8 md:mb-12" data-aos="fade-up">
+                <span class="text-primary font-bold text-[10px] md:text-xs tracking-wider uppercase bg-primary-light px-2.5 py-1 rounded-full">المميزات الأساسية</span>
+                <h2 class="text-xl md:text-2xl lg:text-3xl font-black text-gray-900 mt-3 mb-2 md:mb-3">كل ما تحتاجه لإبراز منتجك</h2>
+                <p class="text-xs md:text-sm text-gray-600 font-medium px-2">أدوات مدمجة تجعل عملية تصميم اللوحات سهلة وسريعة.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+                <!-- Feature 1 -->
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-card hover:shadow-soft transition-all duration-300 border border-gray-100 transform hover:-translate-y-0.5" data-aos="fade-up" data-aos-delay="50">
+                    <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-primary-light text-primary flex items-center justify-center mb-3">
+                        <i data-lucide="layout" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </div>
+                    <h3 class="text-sm md:text-base font-bold text-gray-900 mb-1.5 md:mb-2">أنماط تخطيط متعددة</h3>
+                    <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">اختر بين التصميم بالمربعات، الخطي، أو الطولي. غيّر شكل اللوحة بضغطة زر واحدة.</p>
+                </div>
+                <!-- Feature 2 -->
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-card hover:shadow-soft transition-all duration-300 border border-gray-100 transform hover:-translate-y-0.5" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-primary-light text-primary flex items-center justify-center mb-3">
+                        <i data-lucide="box" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </div>
+                    <h3 class="text-sm md:text-base font-bold text-gray-900 mb-1.5 md:mb-2">قوالب جاهزة</h3>
+                    <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">وفر وقتك مع قوالب جاهزة للأجهزة الذكية، الحواسيب، الإكسسوارات وغيرها الكثير.</p>
+                </div>
+                <!-- Feature 3 -->
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-card hover:shadow-soft transition-all duration-300 border border-gray-100 transform hover:-translate-y-0.5" data-aos="fade-up" data-aos-delay="150">
+                    <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-primary-light text-primary flex items-center justify-center mb-3">
+                        <i data-lucide="cpu" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </div>
+                    <h3 class="text-sm md:text-base font-bold text-gray-900 mb-1.5 md:mb-2">أيقونات تقنية احترافية</h3>
+                    <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">مكتبة ضخمة من الأيقونات المدمجة التي تغطي كافة مواصفات المنتجات المختلفة.</p>
+                </div>
+                <!-- Feature 4 -->
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-card hover:shadow-soft transition-all duration-300 border border-gray-100 transform hover:-translate-y-0.5" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-primary-light text-primary flex items-center justify-center mb-3">
+                        <i data-lucide="palette" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </div>
+                    <h3 class="text-sm md:text-base font-bold text-gray-900 mb-1.5 md:mb-2">تخصيص الألوان والخطوط</h3>
+                    <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">تحكم كامل بلون الإطارات، مع دعم لأفضل الخطوط العربية (كايرو، تجوال، المراعي).</p>
+                </div>
+                <!-- Feature 5 -->
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-card hover:shadow-soft transition-all duration-300 border border-gray-100 transform hover:-translate-y-0.5" data-aos="fade-up" data-aos-delay="250">
+                    <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-primary-light text-primary flex items-center justify-center mb-3">
+                        <i data-lucide="move" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </div>
+                    <h3 class="text-sm md:text-base font-bold text-gray-900 mb-1.5 md:mb-2">ترتيب تفاعلي بالسحب</h3>
+                    <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">أعد ترتيب أقسام المواصفات بسهولة من خلال خاصية السحب والإفلات السلسة.</p>
+                </div>
+                <!-- Feature 6 -->
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-card hover:shadow-soft transition-all duration-300 border border-gray-100 transform hover:-translate-y-0.5" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-primary-light text-primary flex items-center justify-center mb-3">
+                        <i data-lucide="moon" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </div>
+                    <h3 class="text-sm md:text-base font-bold text-gray-900 mb-1.5 md:mb-2">وضع ليلي للمعاينة</h3>
+                    <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">واجهة تدعم الوضع الليلي بالكامل لراحتك، مع إمكانية عزل خلفية التصدير.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5) TEMPLATES SECTION -->
+    <section id="templates" class="py-10 md:py-16 bg-white overflow-hidden relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-8 md:gap-10 items-center">
+                <div data-aos="fade-left">
+                    <span class="text-primary font-bold text-[10px] md:text-xs tracking-wider uppercase bg-primary-light px-2.5 py-1 rounded-full">القوالب الجاهزة</span>
+                    <h2 class="text-xl md:text-2xl lg:text-3xl font-black text-gray-900 mt-3 mb-3 md:mb-4 leading-tight">لا تبدأ من الصفر، <br class="hidden sm:block">اختر قالباً واكمل عملك!</h2>
+                    <p class="text-gray-600 font-medium mb-5 md:mb-6 leading-relaxed text-xs md:text-sm max-w-lg">
+                        يحتوي SpecBoard على مكتبة واسعة من القوالب المعدة مسبقاً لأشهر أنواع الأجهزة. إدراج القالب بضغطة واحدة يختصر 80% من وقت كتابة المواصفات.
+                    </p>
+                    <div class="flex flex-wrap gap-2 md:gap-2.5">
+                        <span class="px-2 py-1 md:px-3 md:py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-[10px] md:text-xs font-bold text-gray-700 flex items-center gap-1 md:gap-1.5 transition-colors hover:bg-gray-100"><i data-lucide="smartphone" class="w-3 h-3 md:w-3.5 md:h-3.5"></i> هاتف ذكي</span>
+                        <span class="px-2 py-1 md:px-3 md:py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-[10px] md:text-xs font-bold text-gray-700 flex items-center gap-1 md:gap-1.5 transition-colors hover:bg-gray-100"><i data-lucide="laptop" class="w-3 h-3 md:w-3.5 md:h-3.5"></i> لابتوب</span>
+                        <span class="px-2 py-1 md:px-3 md:py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-[10px] md:text-xs font-bold text-gray-700 flex items-center gap-1 md:gap-1.5 transition-colors hover:bg-gray-100"><i data-lucide="monitor" class="w-3 h-3 md:w-3.5 md:h-3.5"></i> شاشة</span>
+                        <span class="px-2 py-1 md:px-3 md:py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-[10px] md:text-xs font-bold text-gray-700 flex items-center gap-1 md:gap-1.5 transition-colors hover:bg-gray-100"><i data-lucide="headphones" class="w-3 h-3 md:w-3.5 md:h-3.5"></i> سماعات</span>
+                        <span class="px-2 py-1 md:px-3 md:py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-[10px] md:text-xs font-bold text-gray-700 flex items-center gap-1 md:gap-1.5 transition-colors hover:bg-gray-100"><i data-lucide="mouse" class="w-3 h-3 md:w-3.5 md:h-3.5"></i> ماوس</span>
+                        <span class="px-2 py-1 md:px-3 md:py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-[10px] md:text-xs font-bold text-gray-700">+ 20 قالب آخر...</span>
+                    </div>
+                </div>
+                <div class="relative mt-6 lg:mt-0 max-w-md mx-auto lg:max-w-full" data-aos="fade-right">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-blue-100 to-transparent rounded-2xl transform rotate-3 scale-105 -z-10 transition-transform duration-500 hover:rotate-6"></div>
+                    <img src="https://images.unsplash.com/photo-1542744094-3a31f272c490?auto=format&fit=crop&q=80&w=800" alt="Templates Representation" class="rounded-xl md:rounded-2xl shadow-lg border border-white opacity-95 object-cover h-[180px] md:h-[280px] w-full">
+                    <!-- Overlays -->
+                    <div class="absolute -bottom-3 -right-3 md:-bottom-4 md:-right-4 bg-white p-2.5 md:p-3 rounded-lg md:rounded-xl shadow-md border border-gray-100 flex items-center gap-2 md:gap-3 animate-float">
+                        <div class="w-8 h-8 md:w-10 md:h-10 bg-green-100 text-green-600 rounded-full flex items-center justify-center shrink-0">
+                            <i data-lucide="zap" class="w-4 h-4 md:w-5 md:h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[9px] md:text-[10px] text-gray-500 font-bold">توفير الوقت</p>
+                            <p class="text-sm md:text-base font-black text-gray-900 leading-tight">بضغطة زر</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6) CUSTOMIZATION SECTION -->
+    <section id="customization" class="py-10 md:py-16 bg-gray-50 border-y border-gray-100 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-xl mx-auto mb-8 md:mb-12" data-aos="fade-up">
+                <span class="text-primary font-bold text-[10px] md:text-xs tracking-wider uppercase bg-primary-light px-2.5 py-1 rounded-full">تخصيص كامل</span>
+                <h2 class="text-xl md:text-2xl lg:text-3xl font-black text-gray-900 mt-3 mb-2 md:mb-3">صمم اللوحة لتطابق هويتك</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 md:gap-10 items-center">
+                <!-- Visual List -->
+                <div class="order-2 md:order-1 space-y-2.5 md:space-y-3">
+                    <div class="bg-white p-3 md:p-4 rounded-xl shadow-sm border border-gray-100 flex items-start gap-2.5 md:gap-3 hover:border-primary transition-colors duration-300 transform hover:-translate-x-1" data-aos="fade-left" data-aos-delay="50">
+                        <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="type" class="w-4 h-4 md:w-5 md:h-5"></i></div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-sm md:text-base mb-0.5">عناوين ثنائية اللغة</h4>
+                            <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">حدد عنواناً عربياً رئيسياً مع عنوان إنجليزي في إطار اللوحة لاحترافية أعلى.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 md:p-4 rounded-xl shadow-sm border border-gray-100 flex items-start gap-2.5 md:gap-3 hover:border-primary transition-colors duration-300 transform hover:-translate-x-1" data-aos="fade-left" data-aos-delay="100">
+                        <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="align-center" class="w-4 h-4 md:w-5 md:h-5"></i></div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-sm md:text-base mb-0.5">نصوص رئيسية وثانوية</h4>
+                            <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">أضف القيمة الأساسية (مثل: 16GB) كنص عريض، مع شرح ثانوي مفصل.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 md:p-4 rounded-xl shadow-sm border border-gray-100 flex items-start gap-2.5 md:gap-3 hover:border-primary transition-colors duration-300 transform hover:-translate-x-1" data-aos="fade-left" data-aos-delay="150">
+                        <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="image" class="w-4 h-4 md:w-5 md:h-5"></i></div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-sm md:text-base mb-0.5">موضع الأيقونات</h4>
+                            <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">اختر الأيقونة المناسبة للمواصفة، وحدد ظهورها أعلى النص أو أسفله.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 md:p-4 rounded-xl shadow-sm border border-gray-100 flex items-start gap-2.5 md:gap-3 hover:border-primary transition-colors duration-300 transform hover:-translate-x-1" data-aos="fade-left" data-aos-delay="200">
+                        <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="sliders" class="w-4 h-4 md:w-5 md:h-5"></i></div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-sm md:text-base mb-0.5">سماكة وأشكال الإطارات</h4>
+                            <p class="text-gray-600 text-[11px] md:text-xs leading-relaxed">تحكم بسماكة الخطوط (عادي/عريض) واختر بين الإطار العادي أو الطولي.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interface Image -->
+                <div class="order-1 md:order-2" data-aos="fade-right">
+                    <div class="bg-white p-2 rounded-xl md:rounded-2xl shadow-md border border-gray-200 transform transition-transform duration-500 hover:scale-[1.02] max-w-sm mx-auto md:max-w-full">
+                        <div class="bg-gray-50 rounded-lg md:rounded-xl border border-gray-100 p-3 md:p-4">
+                            <!-- Customization UI Mock -->
+                            <div class="space-y-2 md:space-y-3">
+                                <div class="h-4 md:h-6 bg-gray-200 rounded w-1/3 mb-3 md:mb-4"></div>
+                                <div class="grid grid-cols-2 gap-2 md:gap-3">
+                                    <div>
+                                        <div class="h-2.5 md:h-3 bg-gray-200 rounded w-1/2 mb-1.5"></div>
+                                        <div class="h-7 md:h-8 bg-white border border-gray-300 rounded-lg"></div>
+                                    </div>
+                                    <div>
+                                        <div class="h-2.5 md:h-3 bg-gray-200 rounded w-1/2 mb-1.5"></div>
+                                        <div class="h-7 md:h-8 bg-white border border-gray-300 rounded-lg"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="h-2.5 md:h-3 bg-gray-200 rounded w-1/4 mb-1.5"></div>
+                                    <div class="h-12 md:h-16 bg-white border border-gray-300 rounded-lg"></div>
+                                </div>
+                                <div class="flex gap-2 md:gap-3 pt-2 md:pt-3 border-t border-gray-200">
+                                    <div class="w-6 h-6 md:w-8 md:h-8 rounded-md bg-blue-100 flex-shrink-0"></div>
+                                    <div class="h-6 md:h-8 bg-white border border-gray-300 rounded-md flex-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7) EXPORT SECTION -->
+    <section id="export" class="py-10 md:py-16 bg-[#0f172a] text-white relative overflow-hidden">
+        
+        <!-- 3D SVG Shapes Background -->
+        <!-- 3D Shape 1: Tech Cube -->
+        <div class="absolute top-10 right-10 md:right-32 opacity-20 shape-3d-1 pointer-events-none">
+            <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 15L85 35V65L50 85L15 65V35L50 15Z" fill="url(#paint0_linear_cube)" stroke="#3b82f6" stroke-width="2"/>
+                <path d="M50 85V50" stroke="#3b82f6" stroke-width="2"/>
+                <path d="M15 35L50 50L85 35" stroke="#3b82f6" stroke-width="2"/>
+                <defs>
+                    <linearGradient id="paint0_linear_cube" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#3b82f6" stop-opacity="0.8"/>
+                        <stop offset="1" stop-color="#8b5cf6" stop-opacity="0.2"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <!-- 3D Shape 2: Floating Board -->
+        <div class="absolute bottom-10 left-10 md:left-24 opacity-25 shape-3d-2 pointer-events-none">
+            <svg width="120" height="120" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="30" width="60" height="40" rx="4" transform="rotate(-15 50 50)" fill="url(#paint0_linear_board)" stroke="#8b5cf6" stroke-width="2"/>
+                <line x1="30" y1="45" x2="50" y2="45" transform="rotate(-15 50 50)" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+                <line x1="30" y1="55" x2="70" y2="55" transform="rotate(-15 50 50)" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+                <defs>
+                    <linearGradient id="paint0_linear_board" x1="20" y1="30" x2="80" y2="70" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#8b5cf6" stop-opacity="0.7"/>
+                        <stop offset="1" stop-color="#ec4899" stop-opacity="0.3"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <!-- 3D Shape 3: Glowing Sphere -->
+        <div class="absolute top-1/2 left-2/3 opacity-30 shape-3d-3 pointer-events-none transform -translate-x-1/2 -translate-y-1/2">
+             <div class="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-blue-400 to-purple-600 shadow-[inset_-10px_-10px_20px_rgba(0,0,0,0.6)] blur-[1px]"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-xl mx-auto mb-8 md:mb-12" data-aos="fade-down">
+                <div class="inline-flex w-10 h-10 md:w-12 md:h-12 bg-blue-500/10 rounded-xl items-center justify-center mb-3 border border-blue-500/20 shadow-lg">
+                    <i data-lucide="download-cloud" class="w-5 h-5 md:w-6 md:h-6 text-blue-400"></i>
+                </div>
+                <h2 class="text-xl md:text-2xl lg:text-3xl font-black mb-2">تصدير فائق الجودة</h2>
+                <p class="text-gray-400 font-medium text-xs md:text-sm px-2">اللوحة ليست مجرد استعراض، بل منتج نهائي جاهز للنشر.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 md:gap-6 max-w-3xl mx-auto">
+                <div class="bg-white/5 backdrop-blur-md border border-white/10 p-4 md:p-6 rounded-xl md:rounded-2xl hover:bg-white/10 transition-colors duration-300 group" data-aos="fade-left" data-aos-delay="100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg md:text-xl font-bold">صورة PNG</h3>
+                        <span class="bg-blue-500 text-white text-[9px] md:text-[10px] font-bold px-2 py-0.5 rounded-full">للنشر الرقمي</span>
+                    </div>
+                    <ul class="space-y-2.5 md:space-y-3 text-xs md:text-sm text-gray-300">
+                        <li class="flex items-start md:items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400 shrink-0"></i> <span>دقة عالية ومضاعفة (Pixel Perfect)</span></li>
+                        <li class="flex items-start md:items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400 shrink-0"></i> <span>دعم الخلفية الشفافة للدمج</span></li>
+                        <li class="flex items-start md:items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400 shrink-0"></i> <span>حجم ملف مثالي للويب</span></li>
+                    </ul>
+                </div>
+
+                <div class="bg-gradient-to-br from-primary/20 to-purple-600/20 backdrop-blur-md border border-primary/30 p-4 md:p-6 rounded-xl md:rounded-2xl relative overflow-hidden group transition-all duration-300 hover:border-primary/50" data-aos="fade-right" data-aos-delay="200">
+                    <div class="absolute top-0 right-0 w-20 h-20 md:w-24 md:h-24 bg-primary/30 blur-2xl rounded-full -mr-6 -mt-6"></div>
+                    <div class="flex items-center justify-between mb-4 relative z-10">
+                        <h3 class="text-lg md:text-xl font-bold text-white">فيكتور SVG <span class="text-[9px] md:text-[10px] font-normal text-blue-300 ml-1">(حصري)</span></h3>
+                        <span class="bg-purple-500 text-white text-[9px] md:text-[10px] font-bold px-2 py-0.5 rounded-full">للطباعة والمصممين</span>
+                    </div>
+                    <ul class="space-y-2.5 md:space-y-3 text-xs md:text-sm text-gray-300 relative z-10">
+                        <li class="flex items-start md:items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i> <span>جودة لا نهائية بدون أي بكسلة</span></li>
+                        <li class="flex items-start md:items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i> <span>قابل للتعديل على Illustrator</span></li>
+                        <li class="flex items-start md:items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i> <span>خطوط مضمنة وأشكال حقيقية</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8) WHO IS IT FOR? & HOW IT WORKS -->
+    <section id="who" class="py-10 md:py-16 bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-8 md:gap-10">
+                
+                <!-- Who is it for -->
+                <div data-aos="fade-left">
+                    <h2 class="text-xl md:text-2xl font-black text-gray-900 mb-5 border-r-4 border-primary pr-3">لمن صُنع SpecBoard؟</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:gap-3">
+                        <div class="bg-gray-50 p-2.5 md:p-3 rounded-lg border border-gray-100 flex items-center gap-2.5 hover:bg-blue-50/50 transition-colors">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0"><i data-lucide="shopping-cart" class="w-4 h-4"></i></div>
+                            <span class="font-bold text-gray-800 text-xs md:text-sm">المتاجر الإلكترونية</span>
+                        </div>
+                        <div class="bg-gray-50 p-2.5 md:p-3 rounded-lg border border-gray-100 flex items-center gap-2.5 hover:bg-indigo-50/50 transition-colors">
+                            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="megaphone" class="w-4 h-4"></i></div>
+                            <span class="font-bold text-gray-800 text-xs md:text-sm">فرق التسويق</span>
+                        </div>
+                        <div class="bg-gray-50 p-2.5 md:p-3 rounded-lg border border-gray-100 flex items-center gap-2.5 hover:bg-pink-50/50 transition-colors">
+                            <div class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center shrink-0"><i data-lucide="video" class="w-4 h-4"></i></div>
+                            <span class="font-bold text-gray-800 text-xs md:text-sm">صناع المحتوى التقني</span>
+                        </div>
+                        <div class="bg-gray-50 p-2.5 md:p-3 rounded-lg border border-gray-100 flex items-center gap-2.5 hover:bg-purple-50/50 transition-colors">
+                            <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center shrink-0"><i data-lucide="pen-tool" class="w-4 h-4"></i></div>
+                            <span class="font-bold text-gray-800 text-xs md:text-sm">المصممون المستقلون</span>
+                        </div>
+                        <div class="bg-gray-50 p-2.5 md:p-3 rounded-lg border border-gray-100 flex items-center gap-2.5 sm:col-span-2 hover:bg-green-50/50 transition-colors">
+                            <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0"><i data-lucide="store" class="w-4 h-4"></i></div>
+                            <span class="font-bold text-gray-800 text-xs md:text-sm">أصحاب محلات التقنية والأجهزة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- How it works -->
+                <div>
+                    <h2 class="text-xl md:text-2xl font-black text-gray-900 mb-5 border-r-4 border-gray-300 pr-3" data-aos="fade-right">كيف يعمل؟ (3 خطوات)</h2>
+                    <div class="space-y-3 md:space-y-4 relative before:absolute before:inset-0 before:ml-4 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-[1px] before:bg-gradient-to-b before:from-transparent before:via-gray-200 before:to-transparent pr-1.5 md:pr-3">
+                        
+                        <!-- Step 1 -->
+                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group" data-aos="fade-up" data-aos-delay="50">
+                            <div class="flex items-center justify-center w-6 h-6 md:w-8 md:h-8 rounded-full border-2 border-white bg-primary text-white font-bold text-xs shadow shrink-0 z-10 ml-2.5 md:ml-3 transition-transform group-hover:scale-110">1</div>
+                            <div class="bg-white p-3 md:p-4 rounded-lg border border-gray-200 shadow-sm w-full transition-shadow hover:shadow-md">
+                                <h4 class="font-bold text-gray-900 text-sm md:text-base">اختر قالباً أو ابدأ من الصفر</h4>
+                                <p class="text-[11px] md:text-xs text-gray-500 mt-1">حدد شكل اللوحة التي تناسب منتجك من القائمة.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2 -->
+                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group" data-aos="fade-up" data-aos-delay="100">
+                            <div class="flex items-center justify-center w-6 h-6 md:w-8 md:h-8 rounded-full border-2 border-white bg-primary text-white font-bold text-xs shadow shrink-0 z-10 ml-2.5 md:ml-3 transition-transform group-hover:scale-110">2</div>
+                            <div class="bg-white p-3 md:p-4 rounded-lg border border-gray-200 shadow-sm w-full transition-shadow hover:shadow-md">
+                                <h4 class="font-bold text-gray-900 text-sm md:text-base">عدّل النصوص وخصص الألوان</h4>
+                                <p class="text-[11px] md:text-xs text-gray-500 mt-1">اكتب المواصفات، اختر الأيقونات، وتحكم باللون والخط بسهولة.</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group" data-aos="fade-up" data-aos-delay="150">
+                            <div class="flex items-center justify-center w-6 h-6 md:w-8 md:h-8 rounded-full border-2 border-white bg-primary text-white font-bold text-xs shadow shrink-0 z-10 ml-2.5 md:ml-3 transition-transform group-hover:scale-110">3</div>
+                            <div class="bg-white p-3 md:p-4 rounded-lg border border-gray-200 shadow-sm w-full transition-shadow hover:shadow-md">
+                                <h4 class="font-bold text-gray-900 text-sm md:text-base">حمّل الملف (PNG أو SVG)</h4>
+                                <p class="text-[11px] md:text-xs text-gray-500 mt-1">قم بتصدير النتيجة النهائية واستخدمها في تصاميمك أو متجرك.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10) FAQ SECTION -->
+    <section id="faq" class="py-10 md:py-16 bg-gray-50 border-y border-gray-100">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8 md:mb-10" data-aos="fade-up">
+                <h2 class="text-xl md:text-2xl lg:text-3xl font-black text-gray-900">الأسئلة الشائعة</h2>
+                <p class="text-xs md:text-sm text-gray-600 mt-2">كل ما تحتاج معرفته عن صانع لوحات المواصفات</p>
+            </div>
+
+            <div class="space-y-2.5 md:space-y-3">
+                <!-- FAQ 1 -->
+                <div class="faq-item bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-sm hover:border-primary/50 transition-colors duration-300" onclick="toggleFaq(this)" data-aos="fade-up" data-aos-delay="50">
+                    <div class="px-4 py-3 md:py-4 flex items-center justify-between bg-white">
+                        <h3 class="font-bold text-gray-900 text-xs md:text-sm">هل التطبيق يحتاج إلى تثبيت؟</h3>
+                        <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-gray-500 transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-content bg-white px-4">
+                        <p class="text-gray-600 pb-3 text-[11px] md:text-xs leading-relaxed">لا، SpecBoard هو تطبيق ويب متكامل يعمل مباشرة من خلال المتصفح الخاص بك، ولا يتطلب أي عمليات تثبيت أو تحميل إضافية.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="faq-item bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-sm hover:border-primary/50 transition-colors duration-300" onclick="toggleFaq(this)" data-aos="fade-up" data-aos-delay="100">
+                    <div class="px-4 py-3 md:py-4 flex items-center justify-between bg-white">
+                        <h3 class="font-bold text-gray-900 text-xs md:text-sm">هل يمكن تصدير صيغة SVG؟</h3>
+                        <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-gray-500 transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-content bg-white px-4">
+                        <p class="text-gray-600 pb-3 text-[11px] md:text-xs leading-relaxed">نعم بالتأكيد! يوفر التطبيق ميزة تصدير اللوحة كملف فيكتور SVG حقيقي عالي الجودة لفتحه في برامج التصميم مثل Illustrator.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="faq-item bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-sm hover:border-primary/50 transition-colors duration-300" onclick="toggleFaq(this)" data-aos="fade-up" data-aos-delay="150">
+                    <div class="px-4 py-3 md:py-4 flex items-center justify-between bg-white">
+                        <h3 class="font-bold text-gray-900 text-xs md:text-sm">هل يمكن تغيير ألوان اللوحة؟</h3>
+                        <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-gray-500 transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-content bg-white px-4">
+                        <p class="text-gray-600 pb-3 text-[11px] md:text-xs leading-relaxed">نعم، يوجد منتقي ألوان (Color Picker) مدمج يتيح لك اختيار أي لون تريده للإطارات والنصوص والأيقونات.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="faq-item bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-sm hover:border-primary/50 transition-colors duration-300" onclick="toggleFaq(this)" data-aos="fade-up" data-aos-delay="200">
+                    <div class="px-4 py-3 md:py-4 flex items-center justify-between bg-white">
+                        <h3 class="font-bold text-gray-900 text-xs md:text-sm">هل يدعم التطبيق اللغة العربية؟</h3>
+                        <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-gray-500 transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-content bg-white px-4">
+                        <p class="text-gray-600 pb-3 text-[11px] md:text-xs leading-relaxed">بالتأكيد. واجهة التطبيق عربية بالكامل، وتدعم (RTL)، مع توفير أشهر الخطوط العربية الاحترافية مثل كايرو وتجوال.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11) FINAL CTA SECTION -->
+    <section class="py-12 md:py-16 bg-primary text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-tr from-blue-900 to-transparent opacity-50"></div>
+        <div class="absolute inset-0" style="background-image: radial-gradient(rgba(255,255,255,0.1) 2px, transparent 2px); background-size: 16px 16px;"></div>
+        
+        <div class="max-w-3xl mx-auto px-4 relative z-10" data-aos="zoom-in" data-aos-duration="600">
+            <h2 class="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-3 md:mb-4 leading-tight">حوّل مواصفات منتجاتك إلى <br class="hidden sm:block"> لوحة احترافية خلال دقائق</h2>
+            <p class="text-blue-100 text-xs md:text-sm mb-6 md:mb-8 max-w-lg mx-auto px-2">وفر وقتك ومجهودك، واستغنِ عن برامج التصميم المعقدة. ابدأ بصناعة اللوحات الآن.</p>
+            
+            <a href="mailto:jonlast179@gmail.com?subject=طلب%20تجربة%20تطبيق%20SpecBoard&body=مرحباً،%0A%0Aأرغب%20في%20تجربة%20تطبيق%20SpecBoard.%20الرجاء%20تزويدي%20بالتفاصيل.%0A%0Aشكراً%20لكم." class="inline-flex items-center justify-center gap-1.5 bg-white text-primary hover:bg-gray-50 px-6 md:px-8 py-2.5 md:py-3 rounded-lg font-black text-sm md:text-base shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 w-full sm:w-auto">
+                ابدأ الاستخدام مجاناً
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 12) FOOTER -->
+    <footer class="bg-white pt-8 pb-6 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Brand Info Centered -->
+            <div class="flex flex-col items-center justify-center text-center mb-6 md:mb-8">
+                <div class="flex items-center justify-center gap-2 mb-3" dir="ltr">
+                    <img src="icon.png" alt="SpecBoard Icon" class="h-8 md:h-10 object-contain">
+                    <span class="text-2xl md:text-3xl font-black tracking-tight" style="font-family: system-ui, -apple-system, sans-serif;">
+                        <span class="text-gray-900">Spec</span><span class="text-primary">Board</span><span class="text-primary">.</span>
+                    </span>
+                </div>
+                <p class="text-gray-500 text-[11px] md:text-xs leading-relaxed max-w-sm">
+                    الأداة الأسهل والأسرع لإنشاء لوحات مواصفات فنية احترافية للمنتجات والأجهزة الذكية بصيغ متعددة.
+                </p>
+            </div>
+
+            <!-- Footer Bottom: Credits & Copyright -->
+            <div class="border-t border-gray-100 pt-4 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-right">
+                <p class="text-gray-400 text-[10px] md:text-xs w-full md:w-auto">© 2026 SpecBoard. جميع الحقوق محفوظة.</p>
+                <div class="text-[10px] md:text-xs text-gray-400 flex flex-col sm:flex-row items-center justify-center gap-1.5 md:gap-2 w-full md:w-auto">
+                    <span class="flex items-center justify-center">
+                        تصميم وتطوير:&nbsp; 
+                        <a href="" target="_blank" class="font-bold text-gray-700 hover:text-primary transition-colors border-b border-transparent hover:border-primary">Ahmed Alkhazali</a> 
+                        &nbsp;|&nbsp; أحمد الخزعلي
+                    </span>
+                    <span class="hidden sm:inline-block text-gray-300">-</span>
+                    <span class="flex items-center gap-1 mt-1 sm:mt-0">صُنع بحب <i data-lucide="heart" class="w-3 h-3 text-red-500 animate-pulse-slow"></i> لتسهيل عملك</span>
+                </div>
+            </div>
+            
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize Animations
+        AOS.init({
+            duration: 600,
+            once: true,
+            offset: 30,
+            easing: 'ease-out-cubic',
+        });
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu on link click
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // FAQ Accordion Toggle
+        function toggleFaq(element) {
+            const allItems = document.querySelectorAll('.faq-item');
+            allItems.forEach(item => {
+                if (item !== element && item.classList.contains('active')) {
+                    item.classList.remove('active');
+                }
+            });
+            element.classList.toggle('active');
+        }
+
+        // Sticky Navbar Style on Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-md');
+                nav.classList.replace('bg-white/85', 'bg-white/95');
+            } else {
+                nav.classList.remove('shadow-md');
+                nav.classList.replace('bg-white/95', 'bg-white/85');
+            }
+        });
+    </script>
+</body>
+</html>
